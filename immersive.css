@@ -46,3 +46,11 @@ main{max-width:1450px;margin:12px auto 0}
 #log{max-height:140px}
 @media(max-width:850px){.tabletop{grid-template-columns:repeat(2,minmax(0,1fr))}.arena3d{height:220px}}
 @media(max-width:600px){.tabletop{grid-template-columns:1fr 1fr}.seat{min-height:130px}.arena3d{height:190px}#hand{justify-content:flex-start}}
+
+
+.monster-ability{position:relative;z-index:3;display:inline-block;margin:8px auto 0;padding:8px 14px;border-radius:12px;background:#070d1dcc;border:1px solid color-mix(in srgb,var(--room-glow) 65%,transparent);color:#d8eaff;font-size:12px;letter-spacing:.4px;box-shadow:0 0 22px color-mix(in srgb,var(--room-glow) 20%,transparent)}
+#decisionBanner{position:relative;z-index:4}
+#encounter .monster{animation:monsterArrival .7s cubic-bezier(.16,.84,.32,1) both}
+@keyframes monsterArrival{from{opacity:0;transform:translateY(35px) scale(.72);filter:blur(8px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+.seat .avatar-gear{max-width:100%}.gear-chip{animation:gearSpark .45s ease-out both}
+@keyframes gearSpark{from{opacity:0;transform:translateY(-9px) scale(.8)}to{opacity:1;transform:translateY(0) scale(1)}}
