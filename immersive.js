@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id);
 function scene(){
  const host=$("encounter");if(!host||!window.THREE)return;
  const title=host.querySelector(".monster")?.textContent||"UNKNOWN";
- const isMonster=!!host.querySelector(".monster")&&!title.includes("Die Luft riecht");
+ const isMonster=!!host.querySelector(".monster")&&!title.includes("Die Luft riecht")&&!title.includes("Die Tür entriegelt");
  const key=(isMonster?"monster:":"door:")+title;
  if(key===lastKey&&host.querySelector("canvas"))return;lastKey=key;
  let area=host.querySelector(".arena3d");
