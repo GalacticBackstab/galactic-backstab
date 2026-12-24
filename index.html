@@ -25,7 +25,7 @@ body:has(#game:not(.hidden))>header,body:has(#game:not(.hidden))>footer{display:
 body:has(#game:not(.hidden)) main{margin:0;padding:0;max-width:none}
 #game:not(.hidden){position:fixed;inset:0;overflow:hidden;isolation:isolate;background:#07101f}
 #game>.panel{display:contents!important}
-#game .crew-world{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;border:0!important;border-radius:0!important;z-index:-1}
+#game .crew-world{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;border:0!important;border-radius:0!important;z-index:0}
 #game #crewCanvas{width:100%!important;height:100%!important;display:block}
 #game .world-hud{top:80px;left:22px;right:22px}
 #game .stats{position:absolute;top:10px;left:16px;right:16px;display:flex;gap:8px;margin:0;justify-content:center;pointer-events:none}
@@ -56,7 +56,7 @@ body:has(#game:not(.hidden)) main{margin:0;padding:0;max-width:none}
 #game #decisionBanner{position:absolute;top:85px;left:50%;transform:translateX(-50%);max-width:50%;z-index:5}
 @media(max-height:650px){#game #hand{height:150px}#game #hand .card{height:132px;min-height:132px}#game #actions{bottom:155px}#game #roomChoices{bottom:195px}#game #log{display:none}}
 </style>
-</head>
+<style>#game #crewWorld{z-index:0!important}#game .stats,#game #seats,#game #encounter,#game #roomChoices,#game #log{z-index:2}#game #crewWorld canvas{position:absolute;inset:0}#game .world-hud{z-index:1}</style></head>
 <body>
 <header><div><div class="logo">GALACTIC <span>BACKSTAB</span></div><div class="tag">FREUNDE SIND NUR LOOT MIT BEINEN</div></div><div id="connection" class="muted">Lokaler Spielmodus</div></header>
 <main>
@@ -155,7 +155,7 @@ try{const u=localStorage.getItem("gb_url"),k=localStorage.getItem("gb_key");wind
 window.supabaseClient.channel("room-"+room).on("postgres_changes",{event:"*",schema:"public",table:"galactic_rooms",filter:"room_code=eq."+room},payload=>{if(payload.new?.state&&!syncLock){S=payload.new.state;render()}}).subscribe();$("connection").textContent="Online-Raum · "+room;save();}catch(e){$("setupMsg").textContent=e.message}}
 $("createBtn").onclick=()=>setupOnline(true);$("joinBtn").onclick=()=>setupOnline(false);
 window.GB={getState:()=>S,setState:v=>{S=v},getMe:()=>me,setMe:v=>{me=v},getDoors:()=>doors,getLoot:()=>loot,getRaces:()=>window.GB_RACES||[],getClasses:()=>window.GB_CLASSES||[],render:()=>render(),say:t=>say(t),save:()=>save()};
-</script><script src="expansion.js"></script><script src="world.js?v=4"></script>
+</script><script src="expansion.js"></script><script src="world.js?v=5"></script>
 <script>
 (()=>{const G=window.GB;if(!G)return;const slot=c=>c.slot||( /Helm/i.test(c.name)?"helmet":/Stiefel|Socken/i.test(c.name)?"boots":/Kanone|Laserpointer/i.test(c.name)?"weapon":"gear");G.getLoot().forEach(c=>{if(c.kind==="gear"){c.slot=/Helm/i.test(c.name)?"helmet":slot(c);c.bonus=Math.min(4,c.bonus||1)}});
 let drag=-1;const old=window.render;window.render=function(){old();const s=G.getState();if(!s)return;document.querySelectorAll("#hand .card").forEach((el,i)=>{el.draggable=true;el.tabIndex=0;el.onclick=ev=>{if(!ev.target.closest("button"))window.useCard(i)};el.onkeydown=ev=>{if(ev.key==="Enter")window.useCard(i)};el.ondragstart=ev=>{drag=i;ev.dataTransfer.setData("text/plain",String(i));document.getElementById("game").classList.add("dragging")};el.ondragend=()=>{drag=-1;document.getElementById("game").classList.remove("dragging")}});};
