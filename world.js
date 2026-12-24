@@ -75,7 +75,7 @@ const s=G.getState();if(!s)return;
 const players=s.players||[],active=s.players[s.turn%s.players.length];
 if(active&&active.id!==lastTurn){walk=1;lastTurn=active.id}
 crew.forEach(c=>scene.remove(c));crew=[];
-players.forEach((p,i)=>{const model=makeCharacter(p,i);const isActive=p.id===active?.id;model.position.set(isActive?0:(i-(players.length-1)/2)*1.45,isActive?0:0,isActive?2.4:4.2+Math.floor(i/4)*1.2);model.scale.setScalar(isActive?1.12:.9);model.rotation.y=isActive?Math.PI:Math.PI;scene.add(model);crew.push(model)});
+players.forEach((p,i)=>{const model=makeCharacter(p,i);const isActive=p.id===active?.id;model.position.set(isActive?0:(i-(players.length-1)/2)*1.45,0,isActive?2.4:4.2+Math.floor(i/4)*1.2);model.userData.baseZ=isActive?2.4:4.2+Math.floor(i/4)*1.2;model.userData.active=isActive;model.scale.setScalar(isActive?1.12:.9);model.rotation.y=isActive?Math.PI:Math.PI;scene.add(model);crew.push(model)});
 const h=$("worldLead");if(h)h.textContent="VORNE: "+(active?.name||"—")+" · "+(active?.cls||"");const r=$("worldRoom");if(r)r.textContent=roomName;
 renderRoomChoices();
 }
@@ -91,13 +91,13 @@ const s=G.getState();if(!s||s.encounter||s.players[s.turn]?.id!==G.getMe())retur
 const pool=G.getDoors();const themed=pool.filter(x=>i===0?(/Mech|Toaster|Würfel|Staubsauger|Parkautomat|Büroklammer|Router/i.test(x.name)):i===1?(/Kakerlake|Pilz|Krake|Kaninchen|Krabbe|Kater|Lama|Wal/i.test(x.name)):true);
 const list=themed.length?themed:pool;const d=list[Math.floor(Math.random()*list.length)];
 roomName=["HANGAR · SEKTOR 01","BIO-LABOR · SEKTOR 09","MASCHINENKATHEDRALE · SEKTOR 13"][i];
-walk=0;s.encounter={...d,pending:true};s.phase="opening";G.say(G.getState().players[s.turn].name+" führt die Crew durch "+roomName+". Die Gruppe rückt gemeinsam vor…");G.save();
+walk=0;doors.forEach((door,j)=>door.rotation.y=j===i?-1.35:0);scene.fog.color.set(i===0?0x101d32:i===1?0x18332c:0x261d39);s.encounter={...d,pending:true};s.phase="opening";G.say(G.getState().players[s.turn].name+" führt die Crew durch "+roomName+". Die Gruppe rückt gemeinsam vor…");G.save();
 setTimeout(()=>{if(!G.getState()?.encounter)return;G.getState().encounter.pending=false;G.getState().phase="combat";G.say("Im Raum wartet "+d.name+"! "+(d.ability||d.flavor));G.save()},1350);
 }
 window.GB_CHOOSE_ROOM=chooseRoom;
 function animate(){
 requestAnimationFrame(animate);if(!renderer)return;clock+=.016;
-if(walk<1){walk=Math.min(1,walk+.012);crew.forEach((c,i)=>{const p=getPlayers()[i],active=p?.id===getPlayers()[G.getState()?.turn]?.id;const target=active?2.4:4.2+Math.floor(i/4)*1.2;c.position.z+=(target-(active?2.4:4.2+Math.floor(i/4)*1.2))*.04;c.position.y=Math.abs(Math.sin(clock*5+i))*.04})}
+if(walk<1){walk=Math.min(1,walk+.012);crew.forEach((c,i)=>{const target=c.userData.baseZ-(walk*(c.userData.active?2.8:1.25));c.position.z+=(target-c.position.z)*.07;c.position.y=Math.abs(Math.sin(clock*5+i))*.04})}
 crew.forEach((c,i)=>{c.rotation.y=Math.PI+Math.sin(clock*.7+i)*.025;c.position.y+=Math.sin(clock*2+i)*.0015});
 doors.forEach((d,i)=>{d.rotation.y=Math.sin(clock*.6+i)*.025});
 renderer.render(scene,camera);
