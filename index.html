@@ -28,7 +28,7 @@ footer{text-align:center;color:#73809d;font-size:12px;padding:30px}
 <h1>Willkommen an Bord, Weltraum-Gesindel.</h1>
 <p class="muted">Tür eintreten. Monster verkloppen. Freunde hintergehen. Als Erste:r Level 10 erreichen – und dabei möglichst wenig Steuern zahlen.</p>
 <h2>Spiel starten</h2>
-<div class="field"><input id="playerName" maxlength="18" placeholder="Dein Spielername" value="Captain Chaos"></div>
+<div class="field"><input id="playerName" maxlength="18" placeholder="Dein Spielername" value="Captain Chaos"></div><h2>Wähle deine Grundklasse</h2><p class="muted">Deine Grundausbildung bleibt als Vorteil und Nachteil bestehen – spätere Klassenwechsel kommen zusätzlich dazu.</p><div id="baseClassChoices" class="base-classes"></div>
 <div class="field"><button id="localBtn">Lokale Runde starten</button></div>
 <div style="border-top:1px solid #ffffff20;margin:20px 0"></div>
 <h2>Online-Raum</h2>
@@ -43,7 +43,7 @@ footer{text-align:center;color:#73809d;font-size:12px;padding:30px}
 </div>
 <div class="panel">
 <div class="row"><div><h2>Die Crew</h2><p class="muted" id="hint">Dein Zug. Öffne eine Tür!</p></div><button class="secondary" id="leaveBtn">Spiel verlassen</button></div>
-<div class="tabletop" id="seats"></div>
+<div id="crewWorld" class="crew-world"><canvas id="crewCanvas" aria-label="3D-Crew in einer begehbaren Sci-Fi-Raumstation"></canvas><div class="world-hud"><span id="worldRoom">HANGAR · SEKTOR 01</span><span id="worldLead">VORNE: DU</span></div></div><div id="roomChoices" class="room-choices"></div><div class="tabletop" id="seats"></div>
 <div class="center" id="encounter"><div class="tag">UNBEKANNTE TÜR</div><div class="monster">Der Weltraum wartet…</div><p class="muted">Hinter jeder Tür lauert Ärger oder eine fragwürdige Karrierechance.</p></div>
 <div class="actions" id="actions"></div>
 <h2>Deine Hand <span class="muted" id="handCount"></span></h2><div class="hand" id="hand"></div>
@@ -119,5 +119,5 @@ try{const u=localStorage.getItem("gb_url"),k=localStorage.getItem("gb_key");wind
 window.supabaseClient.channel("room-"+room).on("postgres_changes",{event:"*",schema:"public",table:"galactic_rooms",filter:"room_code=eq."+room},payload=>{if(payload.new?.state&&!syncLock){S=payload.new.state;render()}}).subscribe();$("connection").textContent="Online-Raum · "+room;save();}catch(e){$("setupMsg").textContent=e.message}}
 $("createBtn").onclick=()=>setupOnline(true);$("joinBtn").onclick=()=>setupOnline(false);
 window.GB={getState:()=>S,setState:v=>{S=v},getMe:()=>me,setMe:v=>{me=v},getDoors:()=>doors,getLoot:()=>loot,getRaces:()=>window.GB_RACES||[],getClasses:()=>window.GB_CLASSES||[],render:()=>render(),say:t=>say(t),save:()=>save()};
-</script><script src="immersive.js"></script><script src="expansion.js"></script>
+</script><script src="immersive.js"></script><script src="expansion.js"></script><script src="world.js"></script>
 </body></html>
