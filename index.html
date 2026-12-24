@@ -78,14 +78,14 @@ let S=null,me=null,online=null,channel=null,syncLock=false;
 const rand=a=>a[Math.floor(Math.random()*a.length)],code=()=>Math.random().toString(36).slice(2,8).toUpperCase();
 function fresh(name){return {players:[{id:crypto.randomUUID(),name,level:1,cls:rand(classes),gear:[],hand:[],alive:true}],turn:0,encounter:null,phase:"door",log:["Der Hyperraum hat WLAN. Die Hoffnung nicht."],winner:null};}
 function say(t){S.log.unshift(t);S.log=S.log.slice(0,30)}
-function mePlayer(){return S.players.find(p=>p.id===me)}
+function mePlayer(){return S.players.find(p=>p.id===me)||S.players[0]}
 function power(p){return p.level+p.gear.reduce((n,c)=>n+(c.bonus||0),0)}
 function current(){return S.players[S.turn%S.players.length]}
 function save(){render();if(online&&!syncLock)syncOnline()}
 function render(){
 if(!S)return;$("setup").classList.add("hidden");$("game").classList.remove("hidden");
 $("roomLabel").textContent=online?.code||"LOKAL";$("turnLabel").textContent=current()?.name||"–";$("hint").textContent=S.winner?S.winner+" hat Level 10 erreicht. Die Galaxie ist verloren.":(current().id===me?"Du bist dran.":"Warte auf "+current().name+".");
-$("seats").innerHTML=S.players.map(p=>'<div class="seat '+(p.id===current().id?'active':'')+'"><strong>'+esc(p.name)+(p.id===me?' (du)':'')+'</strong><span class="level">Lvl '+p.level+'</span><div class="muted">'+esc(p.cls)+' · Stärke '+power(p)+'</div><small>'+p.gear.map(g=>esc(g.name)).join(" · ")+'</small></div>').join("");
+$("seats").innerHTML=S.players.map(p=>'<div class="seat '+(p.id===current().id?'active':'')+'"><strong>'+esc(p.name)+(p.id===me?' (du)':p.bot?' · KI':'')+'</strong><span class="level">Lvl '+p.level+'</span><div class="muted">'+esc(p.cls)+' · Stärke '+power(p)+'</div><small>'+p.gear.map(g=>esc(g.name)).join(" · ")+'</small></div>').join("");
 const e=S.encounter;$("encounter").innerHTML=e?'<div class="tag">MONSTER / EREIGNIS</div><div class="monster">'+esc(e.name)+'<em>Stärke '+e.power+' · Belohnung: '+e.treasure+' Schatzkarten</em></div><p class="muted">'+esc(e.flavor)+'</p>':'<div class="tag">UNBEKANNTE TÜR</div><div class="monster">Die Luft riecht nach Ärger.</div><p class="muted">Öffne eine Tür und stell dich deinem Schicksal.</p>';
 let acts=[];const mine=current().id===me&&!S.winner;
 if(mine&&!e)acts.push(['Tür öffnen',openDoor,false],['Karte ziehen',drawTreasure,false]);
@@ -93,7 +93,7 @@ if(mine&&e)acts.push(['Kämpfen',fight,false],['Weglaufen',flee,false]);
 if(mine&&S.winner)acts=[];
 $("actions").innerHTML=acts.map((a,i)=>'<button '+(a[2]?'disabled':'')+' data-act="'+i+'">'+a[0]+'</button>').join("");
 [...$("actions").querySelectorAll("button")].forEach((b,i)=>b.onclick=acts[i][1]);
-const p=mePlayer();$("handCount").textContent='('+p.hand.length+' Karten)';
+const p=mePlayer();if(!p)return;$("handCount").textContent='('+p.hand.length+' Karten)';
 $("hand").innerHTML=p.hand.map((c,i)=>'<div class="card '+(c.kind==="gear"?'treasure':'door')+'"><b>'+esc(c.name)+'</b><small>'+esc(c.flavor||"")+(c.bonus?' · +'+c.bonus+' Stärke':'')+'</small><button class="secondary" data-card="'+i+'">'+(c.kind==="gear"?"Ausrüsten":"Ausspielen")+'</button></div>').join("")||'<p class="muted">Keine Karten. Wie dein Lebenslauf.</p>';
 [...$("hand").querySelectorAll("button")].forEach(b=>b.onclick=()=>useCard(+b.dataset.card));
 $("log").innerHTML=S.log.map(x=>'<div>'+esc(x)+'</div>').join("");
@@ -104,9 +104,11 @@ function drawTreasure(){const c=rand(loot);mePlayer().hand.push({...c});say(mePl
 function fight(){let p=mePlayer(),e=S.encounter;if(power(p)>e.power){p.level+=e.level;p.hand.push(...Array.from({length:e.treasure},()=>({...rand(loot)})));say(p.name+" besiegt "+e.name+" und steigt auf Level "+p.level+"!");if(p.level>=10){S.winner=p.name;say("SIEG! "+p.name+" besitzt jetzt die Galaxie. Bitte nicht wählen lassen.")}S.encounter=null;endTurn()}else{say(p.name+" ist zu schwach für "+e.name+". Das wird peinlich.");flee()}save()}
 function flee(){const p=mePlayer();if(Math.random()<.5){say(p.name+" entkommt mit knapper Würde.")}else{p.level=Math.max(1,p.level-1);say(p.name+" wird von "+S.encounter.name+" vermöbelt und verliert ein Level.")}S.encounter=null;endTurn();save()}
 function useCard(i){const p=mePlayer(),c=p.hand[i];if(!c)return;if(c.kind==="gear"){p.gear.push(c);p.hand.splice(i,1);say(p.name+" rüstet "+c.name+" aus.")}else if(c.kind==="level"){p.level++;p.hand.splice(i,1);say(p.name+" nutzt "+c.name+" und steigt auf.")}else if(S.encounter){S.encounter.power=Math.max(0,S.encounter.power-(c.name.includes("Irgendwas")?5:3));p.hand.splice(i,1);say(c.name+" sabotiert das Monster!")}else{say("Dafür brauchst du gerade ein Monster. Karte bleibt in der Hand.");}if(p.level>=10)S.winner=p.name;save()}
-function endTurn(){if(!S.winner)S.turn=(S.turn+1)%S.players.length}
+function endTurn(){if(!S.winner){S.turn=(S.turn+1)%S.players.length;if(current()?.bot)setTimeout(botTurn,850)}}
+function botTurn(){if(!S||S.winner||!current()?.bot)return;const p=current();if(!S.encounter){S.encounter={...rand(doors)};say(p.name+" öffnet eine Tür: "+S.encounter.name+".");render();setTimeout(()=>{if(!S||S.winner||current().id!==p.id)return;botResolve(p)},650)}else botResolve(p)}
+function botResolve(p){if(!S||S.winner||current().id!==p.id)return;const e=S.encounter;if(power(p)>e.power){p.level+=e.level;p.hand.push(...Array.from({length:e.treasure},()=>({...rand(loot)})));say(p.name+" besiegt "+e.name+" und steigt auf Level "+p.level+"!");if(p.level>=10){S.winner=p.name;say(p.name+" gewinnt! Die Galaxie braucht dringend eine Gewerkschaft.")}S.encounter=null}else{if(Math.random()<.65){say(p.name+" flieht vor "+e.name+". Feigheit ist eine valide Strategie.");}else{p.level=Math.max(1,p.level-1);say(p.name+" wird von "+e.name+" vermöbelt und verliert ein Level.")}S.encounter=null}if(!S.winner){S.turn=(S.turn+1)%S.players.length;if(current()?.bot)setTimeout(botTurn,850)}save()}
 function drawDoor(){const p=mePlayer();p.hand.push({...rand(loot)});say(p.name+" findet eine herumliegende Schatzkarte.");}
-function startLocal(){me=$("playerName").value.trim()||"Captain Chaos";S=fresh(me);save()}
+function startLocal(){const name=$("playerName").value.trim()||"Captain Chaos";S=fresh(name);me=S.players[0].id;const botNames=["Blechbert 3000","Lady Laserfurz","Lord Lootington"];botNames.forEach((n,i)=>S.players.push({id:crypto.randomUUID(),name:n,level:2+i,cls:rand(classes),gear:[{...rand(loot.filter(x=>x.kind==="gear"))}],hand:[],alive:true,bot:true}));say("Deine Crew besteht aus dir und drei KI-Gegnern. Möge der beste Betrüger gewinnen.");save()}
 $("localBtn").onclick=startLocal;
 $("leaveBtn").onclick=()=>{S=null;online=null;$("game").classList.add("hidden");$("setup").classList.remove("hidden")};
 async function syncOnline(){if(!online||!window.supabaseClient)return;try{syncLock=true;await window.supabaseClient.from("galactic_rooms").upsert({room_code:online.code,state:S,updated_at:new Date().toISOString()},{onConflict:"room_code"});syncLock=false}catch(e){syncLock=false;$("setupMsg").textContent="Sync-Fehler: "+e.message}}
