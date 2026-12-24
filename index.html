@@ -19,6 +19,7 @@ h1,h2,h3,p{margin-top:0}h2{font-size:20px}.muted{color:var(--muted)}.setup{max-w
 footer{text-align:center;color:#73809d;font-size:12px;padding:30px}
 @media(max-width:700px){.tabletop{grid-template-columns:1fr 1fr}.center{grid-column:1/-1;grid-row:1}.stats{grid-template-columns:repeat(3,1fr)}header{align-items:flex-start;flex-direction:column}}
 </style>
+<link rel="stylesheet" href="immersive.css">
 </head>
 <body>
 <header><div><div class="logo">GALACTIC <span>BACKSTAB</span></div><div class="tag">FREUNDE SIND NUR LOOT MIT BEINEN</div></div><div id="connection" class="muted">Lokaler Spielmodus</div></header>
@@ -51,6 +52,7 @@ footer{text-align:center;color:#73809d;font-size:12px;padding:30px}
 </section>
 </main><footer>Ein eigenständiges, humorvolles Sci-Fi-Kartenspiel. Nicht mit offiziellen Munchkin-Karten verbunden.</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const doors=[
@@ -116,4 +118,5 @@ async function setupOnline(create){const url=localStorage.getItem("gb_url"),key=
 try{const u=localStorage.getItem("gb_url"),k=localStorage.getItem("gb_key");window.supabaseClient=window.supabase.createClient(u,k);let room=$("roomCode").value.trim().toUpperCase();if(create){room=code();$("roomCode").value=room;S=fresh($("playerName").value.trim()||"Captain Chaos");me=S.players[0].id;online={code:room}}else{if(!room)throw Error("Bitte Raumcode eingeben.");const {data,error}=await window.supabaseClient.from("galactic_rooms").select("*").eq("room_code",room).maybeSingle();if(error)throw error;if(!data)throw Error("Raum nicht gefunden.");S=data.state;const name=$("playerName").value.trim()||"Crewmitglied";if(S.players.length>=6)throw Error("Raum ist voll.");me=crypto.randomUUID();S.players.push({id:me,name,level:1,cls:rand(classes),gear:[],hand:[],alive:true});online={code:room};}
 window.supabaseClient.channel("room-"+room).on("postgres_changes",{event:"*",schema:"public",table:"galactic_rooms",filter:"room_code=eq."+room},payload=>{if(payload.new?.state&&!syncLock){S=payload.new.state;render()}}).subscribe();$("connection").textContent="Online-Raum · "+room;save();}catch(e){$("setupMsg").textContent=e.message}}
 $("createBtn").onclick=()=>setupOnline(true);$("joinBtn").onclick=()=>setupOnline(false);
-</script></body></html>
+</script><script src="immersive.js"></script>
+</body></html>
