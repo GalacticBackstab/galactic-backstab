@@ -57,14 +57,14 @@ sphere(g,.43,1.35,.27,.09,mat(0xffd166,.6,.2,0x997733));g.userData={door:index};
 function build(){
 const host=$("crewWorld");if(!host||renderer||host.clientWidth<1||host.clientHeight<1)return;
 scene=new T.Scene();scene.background=new T.Color(0x07101f);scene.fog=new T.Fog(0x07101f,12,30);
-camera=new T.PerspectiveCamera(54,host.clientWidth/host.clientHeight,.1,100);camera.position.set(0,5.1,10.8);camera.lookAt(0,1.2,-2.2);
-renderer=new T.WebGLRenderer({canvas:$("crewCanvas"),antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.8));renderer.setSize(host.clientWidth,host.clientHeight);renderer.shadowMap.enabled=true;
+camera=new T.PerspectiveCamera(54,host.clientWidth/host.clientHeight,.1,100);camera.position.set(0,4.2,9.5);camera.lookAt(0,1.2,-2.2);
+renderer=new T.WebGLRenderer({canvas:$("crewCanvas"),antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.8));renderer.setSize(host.clientWidth,host.clientHeight);renderer.shadowMap.enabled=false;
 scene.add(new T.HemisphereLight(0xb9d8ff,0x101525,1.65));
 const key=new T.DirectionalLight(0xffe6c6,2.1);key.position.set(3,8,5);key.castShadow=true;scene.add(key);
 const fill=new T.PointLight(0x43d9ff,4,18);fill.position.set(-4,3,-4);scene.add(fill);
 const floor=box(scene,0,-.28,-2,18,.5,22,mat(0x172842,.8,.34));floor.receiveShadow=true;
 for(const x of [-8.7,8.7]){box(scene,x,2.5,-2,.35,5,22,mat(0x253c5c,.7,.35));for(let z=-11;z<9;z+=2)box(scene,x*.98,2.7,z,.12,.12,.12,mat(0x5deaff,.2,.2,0x1e8199))}
-box(scene,0,5,-2,18,.25,22,mat(0x1d2b45,.6,.45));
+// Open ceiling for unobstructed third-person camera
 for(let z=-10;z<8;z+=2)box(scene,0,.005,z,.045,.02,16,mat(0x3b668a,.2,.3,0x174c68));
 doors=[makeDoor(-4.6,0),makeDoor(0,1),makeDoor(4.6,2)];doors.forEach(d=>scene.add(d));
 const beacon=new T.PointLight(0x9c5eff,3,8);beacon.position.set(0,3,-5);scene.add(beacon);
@@ -103,7 +103,7 @@ doors.forEach((d,i)=>{d.rotation.y=Math.sin(clock*.6+i)*.025});
 if(scene.userData.enemy){scene.userData.enemy.rotation.y=Math.sin(clock)*.15;scene.userData.enemy.position.y=Math.sin(clock*2)*.05}renderer.render(scene,camera);
 }
 function resize(){const h=$("crewWorld");if(!renderer||!h)return;camera.aspect=h.clientWidth/h.clientHeight;camera.updateProjectionMatrix();renderer.setSize(h.clientWidth,h.clientHeight)}
-const oldRender=window.render;window.render=function(){oldRender();if(!renderer)build();if(renderer){resize();syncCrew()}};
+const oldRender=window.render;window.render=function(){oldRender();try{if(!renderer)build();if(renderer){resize();syncCrew();renderer.render(scene,camera)}}catch(e){console.error("3D world:",e);$("worldRoom").textContent="3D-Fehler: "+e.message}};
 const oldPower=window.power;window.power=p=>{
 let value=oldPower(p),bc=base.find(x=>x.name===p.baseClass);
 if(bc)value+=bc.bonus;
