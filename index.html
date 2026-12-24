@@ -19,7 +19,76 @@ h1,h2,h3,p{margin-top:0}h2{font-size:20px}.muted{color:var(--muted)}.setup{max-w
 footer{text-align:center;color:#73809d;font-size:12px;padding:30px}
 @media(max-width:700px){.tabletop{grid-template-columns:1fr 1fr}.center{grid-column:1/-1;grid-row:1}.stats{grid-template-columns:repeat(3,1fr)}header{align-items:flex-start;flex-direction:column}}
 </style>
-<link rel="stylesheet" href="immersive.css"><style id="fullscreen-v4">
+<style>body{background:radial-gradient(ellipse at 50% 5%,#263d68 0,#11172b 42%,#060914 100%)}
+main{max-width:1320px}
+#game>.panel:first-of-type{background:linear-gradient(160deg,#17233df2,#0b1224f5);border:1px solid #6c86b955;box-shadow:0 28px 90px #0009}
+.tabletop{display:flex;justify-content:space-around;align-items:stretch;gap:14px;perspective:1100px;margin:18px 0}
+.seat{flex:1;min-width:0;background:linear-gradient(145deg,#263958,#10192e);border:1px solid #91a8d044;box-shadow:0 12px 25px #0007;transform:rotateX(5deg);transition:.25s}
+.seat.active{border:2px solid var(--cyan);box-shadow:0 0 28px #59e1e855,0 12px 25px #0008;transform:translateY(-5px) rotateX(5deg)}
+.avatar3d{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:34px;margin:0 auto 8px;background:radial-gradient(circle at 35% 25%,#8eeeff,#304b82 55%,#11182b 80%);box-shadow:inset -7px -8px 13px #0008,0 8px 15px #0008;border:2px solid #8da7d966}
+.cardbacks{display:flex;justify-content:center;margin:10px 0 2px;height:37px}.cardback{width:24px;height:34px;border-radius:4px;border:1px solid #8a9fc8;background:repeating-linear-gradient(45deg,#263b67 0 4px,#101a32 4px 8px);box-shadow:0 2px 4px #0008;margin-left:-9px;transform:rotate(var(--tilt))}
+.center{position:relative;overflow:hidden;min-height:320px;width:100%;background:radial-gradient(ellipse at 50% 75%,#273c68 0,#151b35 48%,#0b1020 100%);border:1px solid #8b5bd477;box-shadow:inset 0 0 70px #080b19,0 15px 40px #0008}
+.arena3d{position:relative;width:100%;height:230px;max-width:720px;margin:0 auto}.arena3d canvas{width:100%;height:100%;display:block}.scene-caption{position:absolute;bottom:2px;left:0;right:0;text-align:center;pointer-events:none;color:#cbd9ff;text-shadow:0 2px 6px #000;font-size:12px;letter-spacing:2px;font-weight:900}
+.center .tag,.center .monster,.center p{position:relative;z-index:2}.center .monster{font-size:25px;text-shadow:0 3px 12px #000}
+#hand{display:flex;justify-content:center;align-items:flex-end;gap:0;min-height:205px;padding:20px 10px 8px;perspective:1000px;overflow-x:auto;overflow-y:visible}
+#hand .card{flex:0 0 145px;height:178px;min-height:178px;margin-left:-18px;transform-origin:50% 100%;transform:rotate(calc((var(--i) - var(--mid))*4deg)) translateY(calc(abs(var(--i) - var(--mid))*3px));transition:transform .2s,box-shadow .2s;box-shadow:0 12px 22px #0009;border:1px solid #9bb5e5;background:linear-gradient(155deg,#314a73,#121d35);cursor:pointer}
+#hand .card:first-child{margin-left:0}#hand .card:hover{transform:translateY(-28px) rotate(0) scale(1.12);z-index:5;box-shadow:0 22px 40px #000b;border-color:var(--gold)}
+#hand .card b{font-size:13px;line-height:1.25}#hand .card small{font-size:11px}#hand .card button{font-size:11px;padding:7px}#actions{justify-content:center}#actions button{min-width:150px;padding:13px 20px}
+@media(max-width:700px){.tabletop{flex-wrap:wrap}.seat{flex:1 1 42%}.center{min-height:280px}.arena3d{height:185px}#hand{justify-content:flex-start;min-height:190px}#hand .card{flex-basis:132px;height:165px;min-height:165px}}
+
+/* Seamless command-deck atmosphere */
+:root{--room-a:#172c50;--room-b:#080e1d;--room-glow:#53d9ff}
+body{min-height:100vh;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--room-a) 85%,transparent),transparent 58%),linear-gradient(180deg,#0c1428,#050812 78%);background-attachment:fixed;transition:background 1.2s}
+header{max-width:1450px;margin:auto;border:0;background:linear-gradient(90deg,transparent,#101a30aa,transparent)}
+main{max-width:1450px;margin:12px auto 0}
+#game>.panel:first-of-type{position:relative;overflow:hidden;border:1px solid #9dbcf333;border-radius:26px;background:linear-gradient(155deg,#1b2c49ef,#0a1223f5);box-shadow:0 25px 90px #000b,inset 0 1px #ffffff18;padding:clamp(14px,2vw,28px)}
+#game>.panel:first-of-type:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--room-glow) 15%,transparent),transparent 55%)}
+#game>.panel:first-of-type>*{position:relative}
+.stats{max-width:800px;margin:0 auto 12px}.stat{background:#07101fbb;border:1px solid #9bb9e322;box-shadow:inset 0 0 25px #0006}
+.tabletop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;perspective:1200px;margin:18px 0}
+.seat{position:relative;min-height:160px;padding:14px;background:linear-gradient(145deg,#293f60dd,#101a30f5);border:1px solid #9bb9e344;border-radius:20px;box-shadow:0 14px 28px #0008,inset 0 1px #ffffff22;transform:rotateX(4deg);transition:all .4s}
+.seat.active{border:1px solid var(--room-glow);box-shadow:0 0 28px color-mix(in srgb,var(--room-glow) 42%,transparent),0 16px 35px #0009;transform:translateY(-5px) rotateX(4deg)}
+.seat strong{font-size:15px}.seat .level{font-size:27px}.seat .muted{font-size:12px}
+.avatar3d{width:72px;height:72px;border-radius:46% 46% 40% 40%;display:grid;place-items:center;font-size:43px;margin:0 auto 7px;position:relative;background:radial-gradient(circle at 34% 20%,#f4faff,#78b9d8 22%,#36517d 53%,#10192b 80%);box-shadow:inset -10px -12px 18px #0009,0 13px 20px #0009;border:2px solid #b5d8e766}
+.avatar-gear{display:flex;justify-content:center;gap:5px;flex-wrap:wrap;margin:5px 0}.gear-chip{font-size:10px;padding:3px 6px;border-radius:20px;background:#0a1225dd;border:1px solid #ffd16688;color:#ffe4a0}
+.seat .raceclass{font-size:11px;color:#c5d6f5;margin-top:3px}
+.cardbacks{display:flex;justify-content:center;height:26px;margin-top:7px}.cardback{width:19px;height:26px;border-radius:4px;border:1px solid #a6c5e8;background:repeating-linear-gradient(45deg,#35517d 0 3px,#101a32 3px 6px);margin-left:-7px;box-shadow:0 3px 6px #0009}
+#encounter.center{min-height:390px;border-radius:24px;padding:10px 16px 20px;background:radial-gradient(ellipse at 50% 90%,color-mix(in srgb,var(--room-glow) 24%,#10182b),#0b1122 72%);border:1px solid color-mix(in srgb,var(--room-glow) 60%,transparent);box-shadow:inset 0 0 100px #020611,0 15px 40px #0009;transition:background 1s,border-color 1s}
+.arena3d{width:100%;height:280px;max-width:900px;margin:0 auto;position:relative;overflow:hidden}.arena3d canvas{width:100%;height:100%;display:block}
+.scene-caption{position:absolute;bottom:8px;left:0;right:0;text-align:center;color:#e3f2ff;letter-spacing:3px;font-size:11px;font-weight:900;text-shadow:0 2px 8px #000}
+#encounter.door-opening .door-leaf{transform:rotateY(-105deg)}.door-leaf{transform-origin:left center;transition:transform 1.5s cubic-bezier(.2,.8,.2,1)}
+#actions{justify-content:center;min-height:48px}#actions button{min-width:160px;padding:13px 20px}
+#hand{display:flex;align-items:flex-end;justify-content:center;gap:0;min-height:235px;padding:26px 14px 12px;overflow-x:auto;overflow-y:visible;perspective:1200px}
+#hand .card{flex:0 0 150px;height:190px;min-height:190px;margin-left:-19px;transform-origin:50% 100%;transform:rotate(calc((var(--i) - var(--mid))*3deg)) translateY(calc(abs(var(--i) - var(--mid))*2px));transition:transform .25s,box-shadow .25s;box-shadow:0 14px 25px #000b;border:1px solid #aac7ed;background:linear-gradient(155deg,#344f78,#101a30);cursor:pointer}
+#hand .card:first-child{margin-left:0}#hand .card:hover{transform:translateY(-30px) rotate(0) scale(1.13);z-index:10;box-shadow:0 25px 45px #000d;border-color:var(--gold)}
+.card .type{font-size:9px;letter-spacing:1px;color:var(--cyan);font-weight:900}.card .power{color:var(--gold);font-size:12px;font-weight:900}
+#decisionBanner{display:none;margin:8px auto;padding:10px 16px;max-width:600px;text-align:center;border-radius:14px;color:#f5e9c5;background:linear-gradient(90deg,#6a3a20dd,#251b31dd);border:1px solid #ffc66a77;box-shadow:0 0 28px #ffae4044;animation:pulseGlow 1.5s infinite}
+#decisionBanner.show{display:block}@keyframes pulseGlow{50%{box-shadow:0 0 32px #ffae4088}}
+#log{max-height:140px}
+@media(max-width:850px){.tabletop{grid-template-columns:repeat(2,minmax(0,1fr))}.arena3d{height:220px}}
+@media(max-width:600px){.tabletop{grid-template-columns:1fr 1fr}.seat{min-height:130px}.arena3d{height:190px}#hand{justify-content:flex-start}}
+
+
+.monster-ability{position:relative;z-index:3;display:inline-block;margin:8px auto 0;padding:8px 14px;border-radius:12px;background:#070d1dcc;border:1px solid color-mix(in srgb,var(--room-glow) 65%,transparent);color:#d8eaff;font-size:12px;letter-spacing:.4px;box-shadow:0 0 22px color-mix(in srgb,var(--room-glow) 20%,transparent)}
+#decisionBanner{position:relative;z-index:4}
+#encounter .monster{animation:monsterArrival .7s cubic-bezier(.16,.84,.32,1) both}
+@keyframes monsterArrival{from{opacity:0;transform:translateY(35px) scale(.72);filter:blur(8px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+.seat .avatar-gear{max-width:100%}.gear-chip{animation:gearSpark .45s ease-out both}
+@keyframes gearSpark{from{opacity:0;transform:translateY(-9px) scale(.8)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+/* Seamless 3D expedition view */
+.crew-world{height:min(58vw,510px);min-height:330px;position:relative;overflow:hidden;border-radius:20px;border:1px solid #6beaff55;background:radial-gradient(ellipse at 50% 20%,#284b6a,#0a1224 72%);box-shadow:inset 0 0 90px #000b,0 0 40px #27cce522;margin:12px 0}
+#crewCanvas{width:100%;height:100%;display:block}
+.world-hud{position:absolute;left:16px;right:16px;top:14px;display:flex;justify-content:space-between;pointer-events:none;color:#b9f8ff;text-shadow:0 2px 8px #000;font-size:11px;font-weight:900;letter-spacing:2px}
+.room-choices{display:flex;gap:10px;overflow-x:auto;margin:10px 0 18px}
+.room-choice{flex:1;min-width:160px;text-align:left;background:linear-gradient(145deg,#263a5b,#111b31);border:1px solid #5bd8ee77;border-radius:14px;padding:12px;color:#fff;cursor:pointer;box-shadow:inset 0 0 20px #0004}
+.room-choice b{display:block;color:#ffcf70}.room-choice small{display:block;color:#b5c5df;font-weight:500;margin-top:4px}
+.base-classes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0 18px}
+.base-class{border:1px solid #54678c;background:linear-gradient(145deg,#202f4c,#10182a);border-radius:13px;padding:12px;text-align:left;color:#fff;cursor:pointer}
+.base-class.selected{border:2px solid #5de8ef;box-shadow:0 0 20px #42d9ee44}
+.base-class b{display:block;color:#ffd166}.base-class small{display:block;color:#bac9e1;margin-top:5px}
+@media(max-width:600px){.crew-world{height:370px}.base-classes{grid-template-columns:1fr}.room-choice{min-width:145px}}
+</style><style id="fullscreen-v4">
 body:has(#game:not(.hidden)){overflow:hidden;background:#050914}
 body:has(#game:not(.hidden))>header,body:has(#game:not(.hidden))>footer{display:none}
 body:has(#game:not(.hidden)) main{margin:0;padding:0;max-width:none}
@@ -155,11 +224,173 @@ try{const u=localStorage.getItem("gb_url"),k=localStorage.getItem("gb_key");wind
 window.supabaseClient.channel("room-"+room).on("postgres_changes",{event:"*",schema:"public",table:"galactic_rooms",filter:"room_code=eq."+room},payload=>{if(payload.new?.state&&!syncLock){S=payload.new.state;render()}}).subscribe();$("connection").textContent="Online-Raum · "+room;save();}catch(e){$("setupMsg").textContent=e.message}}
 $("createBtn").onclick=()=>setupOnline(true);$("joinBtn").onclick=()=>setupOnline(false);
 window.GB={getState:()=>S,setState:v=>{S=v},getMe:()=>me,setMe:v=>{me=v},getDoors:()=>doors,getLoot:()=>loot,getRaces:()=>window.GB_RACES||[],getClasses:()=>window.GB_CLASSES||[],render:()=>render(),say:t=>say(t),save:()=>save()};
-</script><script src="expansion.js"></script><script src="world.js?v=5"></script>
+</script><script>(()=>{
+const $=id=>document.getElementById(id),G=window.GB;if(!G)return;
+const rnd=a=>a[Math.floor(Math.random()*a.length)],state=()=>G.getState(),me=()=>state().players.find(p=>p.id===G.getMe())||state().players[0];
+const races=[["Klonling",2,"Doppelgänger: einmal pro Kampf +2 Stärke."],["Android",1,"Metallkörper: immun gegen einen Fluch."],["Xenobrüter",3,"Säurespucke: Monsterstärke -2 beim Türöffnen."],["Insektoid",2,"Schwarmreflex: +2 gegen Monster ab Stärke 12."],["Nebelform",1,"Phasenverschiebung: bessere Fluchtchance."],["Kristallwesen",2,"Reflexpanzer: +2 Verteidigung."],["Weltraum-Zwerg",1,"Schrauberkunst: Ausrüstung gibt +1 extra."],["Menschheit™",0,"Hartnäckig: einmal einen Rückschlag ignorieren."]];
+const classes=[["Space Marine",2,"Schwere Waffen: +2 im Kampf."],["Hacker",1,"Systemcrash: Monster -3 Stärke."],["Kopfgeldjäger",2,"Zielerfassung: +2 gegen Monster mit Schatzwert 3+."],["Weltraum-Pirat",1,"Plündern: bei Sieg eine zusätzliche Karte."],["Psioniker",2,"Gedankenblitz: +2 gegen Monster mit Spezialfähigkeit."],["Schrottsammler",1,"Improvisation: Ausrüstung gibt +1 extra."],["Diplomat",1,"Bestechung: höhere Fluchtchance."],["Bio-Techniker",2,"Mutationslabor: Rassenbonus +1."]];
+G.RACES=races;G.CLASSES=classes;
+const mons=[
+["Schwerkraft-Gorilla",7,2,"zieht dich in eine unangenehme Umlaufbahn","#492d70"],["Kakerlaken-Königin",9,2,"ruft Kakerlaken-Drohnen","#355d3d"],["Lord Schnarchula",11,3,"schläfert den schwächsten Spieler ein","#243f73"],["Wutwürfel Mk. IV",13,3,"wird bei Sabotage noch wütender","#6a303e"],["Laser-Lama auf Koffein",8,2,"spuckt überladene Photonen","#6b4c28"],["Steuerdämon der siebten Ebene",15,4,"stiehlt bei Niederlage Ausrüstung","#48274c"],["Minenarbeiter-Maulwurf",10,2,"gräbt sich unter deine Verteidigung","#51452c"],["König der Weltraum-Pilze",16,4,"vergiftet deine Ausrüstung","#34533b"],["Quanten-Kaninchen",6,2,"verdoppelt seine Stärke beim Hüpfen","#3c4d72"],["Schwarzes-Loch-Baby",18,4,"saugt eine Handkarte ein","#18263c"],["Betriebsrat der Hölle",14,3,"streikt, wenn du zu stark bist","#563b55"],["Cyber-Krake 2.0",12,3,"acht Arme, acht Anwälte","#24545b"],["Rostiger Mech-Oger",17,4,"Sabotage wirkt nur halb","#56504b"],["Interstellarer Staubsauger",9,2,"saugt deinen Schatzstapel leer","#35465c"],["Mimikry-Kühlschrank",5,1,"sieht harmlos aus. Ist er nicht.","#42606b"],["CEO des Universums",21,5,"kauft sich zwei Stärkepunkte","#5a3b2b"],["Nebeldrache mit Burnout",19,5,"Atem des schlechten Gewissens","#314c70"],["Space-Wal mit WLAN",13,3,"stört deine Verbindung zum Glück","#23546a"],["Galaktischer Hausmeister",8,2,"wischt deinen Stärkebonus weg","#526044"],["Mutierter Parkautomat",10,3,"verlangt Kleingeld für jeden Zug","#57504a"],["Fleischgewordene AGB",20,5,"du hast bereits zugestimmt","#49334d"],["Riesenkrabbe im Maßanzug",12,3,"Scheren des Inkassos","#65452e"],["Dunkler Anti-Pirat",15,4,"stiehlt bei Sieg eine Karte","#303a64"],["Letzter WLAN-Router",7,2,"teleportiert sich bei Gefahr","#286071"],["Hyperraum-Hamsterkaiser",16,4,"rollt imperial über dich hinweg","#72502d"],["Kopiergeschützter Klon",11,3,"kopiert deinen höchsten Bonus","#4a456d"],["Schreiender Toaster",6,2,"Verbrennungsgefahr und Krümel","#78442c"],["Molekularer Hauskater",14,3,"ignoriert deine Rüstung","#46506e"],["Kosmische Mahnung",18,4,"wird mit jeder Runde teurer","#4e3155"],["Prinzessin der Plasma-Frösche",9,3,"hüpft über deine Verteidigung","#315d56"],["404-Endgegner",22,5,"dein Sieg wurde nicht gefunden","#263b63"],["Büroklammer-Titan",17,4,"hält deine Kartenhand zusammen","#62616a"]];
+const doors=G.getDoors();mons.forEach((m,i)=>doors.push({name:m[0],power:m[1],treasure:m[2],level:m[2]>=4?2:1,flavor:m[3],ability:m[3],theme:m[4],id:"mx"+i}));
+const cards=[],gear=["Plasma-Knarre","Schwerkraft-Stiefel","Tarnkappen-Poncho","Raketenschild","Doppelläufiger Bürolocher","Kettenhemd aus Sternenstaub","Neutronen-Hammer","Photonen-Peitsche","Jetpack der Mittelmäßigkeit","Helm mit Beichtstuhl","Antimaterie-Socken","Kampfanzug aus Panzertape","Drohnen-Schwarm","Laser-Lasagne","Dimensionstasche","Quanten-Schlüsselbund","Cyber-Katana","Reaktor-Rucksack","Wurmloch-Weste","Stiefel der Extrawurst"];
+for(let i=0;i<80;i++){const b=1+i%6;cards.push({name:gear[i%gear.length]+" "+["Mk. I","Deluxe","der Verdammnis","aus dem Outlet"][i%4]+" #"+(i+1),kind:"gear",slot:["weapon","armor","boots","gear"][i%4],bonus:b,flavor:"Stärke-Bonus +"+b+". Leuchtet verdächtig.",id:"g"+i})}
+const tricks=["Notfall-Wurmloch","Kleiner Realitätsfehler","Bestechung mit Space-Cash","Rückwirkende Steuerbefreiung","Sabotage-Kaugummi","Schwerkraft auf Urlaub","Falsche Bedienungsanleitung","Kosmischer Glückskeks","Drohne mit Kündigungsschutz","Schwarzer Kaffee des Schicksals","Raketenantrieb aus Dosen","Verwirrende Pressemitteilung"];
+for(let i=0;i<42;i++){const v=2+i%6;cards.push({name:tricks[i%tricks.length]+" "+(i+1),kind:"boost",effect:v,flavor:"Monsterstärke sinkt um "+v+".",id:"t"+i})}
+for(let i=0;i<18;i++){const r=races[i%races.length];cards.push({name:"Karrierewechsel: "+r[0]+" #"+(i+1),kind:"race",race:r[0],bonus:r[1],flavor:r[2],id:"r"+i})}
+for(let i=0;i<18;i++){const c=classes[i%classes.length];cards.push({name:"Beförderung: "+c[0]+" #"+(i+1),kind:"class",className:c[0],bonus:c[1],flavor:c[2],id:"c"+i})}
+for(let i=0;i<18;i++)cards.push({name:"Level-Schub "+(i+1),kind:"level",flavor:"Steigt sofort ein Level auf.",id:"l"+i});
+for(let i=0;i<18;i++)cards.push({name:"Fluch: "+["Klebrige Stiefel","Rost im Antrieb","Peinliche Frisur","Akute Bürokratie","Verhexte Rüstung","Montagsvirus"][i%6]+" #"+(i+1),kind:"curse",effect:1+i%3,flavor:"Ein fieser Rückschlag.",id:"x"+i});
+G.getLoot().push(...cards);
+const originalPower=window.power;
+window.power=p=>{const r=races.find(x=>x[0]===p.race),c=classes.find(x=>x[0]===p.cls);return p.level+p.gear.reduce((n,x)=>n+(x.bonus||0)+(p.race==="Weltraum-Zwerg"?1:0),0)+(r?r[1]:0)+(c?c[1]:0)+(p.cls==="Bio-Techniker"&&r?1:0)};
+function banner(t){let b=$("decisionBanner");if(!b){b=document.createElement("div");b.id="decisionBanner";$("encounter").insertAdjacentElement("afterend",b)}b.textContent=t;b.classList.add("show")}
+function clearBanner(){const b=$("decisionBanner");if(b)b.classList.remove("show")}
+function enrich(){
+const s=state();if(!s)return;const e=s.encounter;const hue=e&&e.theme?e.theme:"#53d9ff";document.documentElement.style.setProperty("--room-glow",hue);document.documentElement.style.setProperty("--room-a",hue);
+document.querySelectorAll("#seats .seat").forEach((el,i)=>{const p=s.players[i];if(!p)return;let a=el.querySelector(".avatar3d");if(!a){a=document.createElement("div");a.className="avatar3d";el.prepend(a)}a.textContent=p.bot?["🤖","👾","👽","🦾"][i%4]:"🧑‍🚀";a.title=(p.race||"Mensch")+" · "+p.cls;let rc=el.querySelector(".raceclass");if(!rc){rc=document.createElement("div");rc.className="raceclass";el.append(rc)}rc.textContent=(p.race||"Mensch")+" / "+p.cls;let eq=el.querySelector(".avatar-gear");if(!eq){eq=document.createElement("div");eq.className="avatar-gear";el.append(eq)}eq.innerHTML=p.gear.map(g=>'<span class="gear-chip" title="'+(g.flavor||g.name)+'">'+(g.slot==="weapon"?"⚔️":g.slot==="armor"?"🛡️":g.slot==="boots"?"👢":"✨")+" "+g.name+"</span>').join("")||'<span class="gear-chip">Keine Ausrüstung</span>'});
+document.querySelectorAll("#hand .card").forEach((el,i)=>{el.style.setProperty("--i",i);el.style.setProperty("--mid",(me().hand.length-1)/2);const d=me().hand[i];if(d){el.title=d.name+" — "+(d.flavor||"");if(!el.querySelector(".type")){const t=document.createElement("span");t.className="type";t.textContent=({gear:"AUSRÜSTUNG",boost:"TRICK",level:"LEVEL",race:"RASSE",class:"KLASSE",curse:"FLUCH"})[d.kind]||"KARTE";el.prepend(t)}}});
+}
+const oldRender=window.render;window.render=function(){oldRender();const s=state();if(!s||!s.encounter)$("encounter").classList.remove("door-opening");if(s&&s.encounter&&s.encounter.pending){$("encounter").innerHTML='<div class="tag">SCHLEUSEN-ALARM</div><div class="monster">Die Tür entriegelt sich…</div><p class="muted">Warnung: unbekannte Lebensform auf der anderen Seite.</p>'}if(s&&s.encounter&&!s.encounter.pending){let ab=$("encounter").querySelector(".monster-ability");if(!ab){ab=document.createElement("div");ab.className="monster-ability";$("encounter").append(ab)}ab.textContent="SPEZIALFÄHIGKEIT · "+(s.encounter.ability||s.encounter.flavor||"Unbekannter Effekt")}enrich()};
+window.openDoor=function(){const s=state();if(s.encounter)return;const d=rnd(doors);s.encounter={...d,power:Math.max(1,d.power-(me().race==="Xenobrüter"?2:0)),pending:true};s.phase="opening";G.say(me().name+" drückt den Türöffner. Die Schleuse fährt auf…");G.save();$("encounter").classList.add("door-opening");setTimeout(()=>{if(!state()||!state().encounter||state().encounter.name!==d.name)return;state().encounter.pending=false;state().phase="combat";G.say("HINTER DER TÜR: "+d.name+"! Fähigkeit: "+d.ability);G.save()},1550)};
+window.useCard=function(i){const p=me(),c=p.hand[i],s=state();if(!c)return;if(c.kind==="gear"){const slot=c.slot||"gear";const old=p.gear.findIndex(g=>(g.slot||"gear")===slot);if(old>=0){p.hand.push(p.gear[old]);p.gear.splice(old,1)}p.gear.push(c);p.hand.splice(i,1);G.say(p.name+" rüstet "+c.name+" aus. Die Ausrüstung erscheint am Charakter.")}else if(c.kind==="race"){p.race=c.race;p.hand.splice(i,1);G.say(p.name+" wechselt die Rasse zu "+c.race+".")}else if(c.kind==="class"){p.cls=c.className;p.hand.splice(i,1);G.say(p.name+" wechselt die Klasse zu "+c.className+".")}else if(c.kind==="level"){p.level=Math.min(9,p.level+1);p.hand.splice(i,1);G.say(p.name+" steigt ein Level auf.")}else if(c.kind==="curse"){p.level=Math.max(1,p.level-c.effect);p.hand.splice(i,1);G.say(c.name+" trifft "+p.name+".")}else if(s.encounter){s.encounter.power=Math.max(0,s.encounter.power-(s.encounter.name.includes("Mech-Oger")?Math.ceil((c.effect||5)/2):(c.effect||5)));p.hand.splice(i,1);G.say(p.name+" spielt "+c.name+".")}else{G.say("Diese Karte hebst du besser für einen Kampf auf.")}if(p.level>=10)s.winner=p.name;G.save()};
+window.fight=function(){const p=me(),s=state(),e=s.encounter;if(!e)return;if(p.cls==="Hacker")e.power=Math.max(0,e.power-3);const extra=(p.cls==="Kopfgeldjäger"&&e.treasure>=3?2:0)+(p.race==="Insektoid"&&e.power>=12?2:0);if(window.power(p)+extra>e.power){p.level+=e.level;p.hand.push(...Array.from({length:e.treasure},()=>({...rnd(G.getLoot())})));if(p.cls==="Weltraum-Pirat")p.hand.push({...rnd(G.getLoot())});G.say(p.name+" besiegt "+e.name+" und erhält "+e.treasure+" Schätze.");if(p.level>=10)s.winner=p.name;s.encounter=null;if(!s.winner)s.turn=(s.turn+1)%s.players.length}else{G.say(p.name+" ist unterlegen und muss fliehen.");if(e.name.includes("Steuerdämon")&&p.gear.length){p.gear.pop();G.say("Der Steuerdämon pfändet eine Ausrüstung!")}if(e.name.includes("Schwarzes-Loch")&&p.hand.length){p.hand.pop();G.say("Das schwarze Loch verschluckt eine Handkarte!")}if(Math.random()<(p.race==="Nebelform"||p.cls==="Diplomat" ? 0.85 : 0.5))G.say(p.name+" entkommt knapp.");else p.level=Math.max(1,p.level-1);s.encounter=null;if(!s.winner)s.turn=(s.turn+1)%s.players.length}G.save();if(!s.winner&&s.players[s.turn].bot)setTimeout(()=>window.botTurn(),500)};
+window.startLocal=function(){const s={players:[],turn:0,encounter:null,phase:"door",log:["Die Schleusen schließen. Die Arena erwacht."],winner:null};const name=$("playerName").value.trim()||"Captain Chaos";const allClasses=classes.map(x=>x[0]),allRaces=races.map(x=>x[0]);const first={id:crypto.randomUUID(),name,level:1,cls:rnd(allClasses),baseClass:window.GB_BASE_CLASS||"Space Marine",race:rnd(allRaces),gear:[],hand:[],alive:true};s.players.push(first);["Blechbert 3000","Lady Laserfurz","Lord Lootington"].forEach((n,i)=>s.players.push({id:crypto.randomUUID(),name:n,level:1+i%2,cls:rnd(allClasses),baseClass:window.GB_BASE_CLASSES?window.GB_BASE_CLASSES[i%window.GB_BASE_CLASSES.length].name:"Vanguard",race:rnd(allRaces),gear:[{...rnd(cards.filter(x=>x.kind==="gear"))}],hand:[],alive:true,bot:true}));G.setState(s);G.setMe(first.id);G.say("Vier Crewmitglieder betreten die Arena. "+(doors.length+cards.length)+" verschiedene Karten im Spiel.");G.save()};
+$("localBtn").onclick=()=>window.startLocal();
+const oldBot=window.botTurn;
+window.botTurn=function(){const s=state();if(!s||s.winner||!s.players[s.turn].bot)return;const p=s.players[s.turn];banner(p.name+" denkt nach… prüft Karten, Rasse und Klassenboni.");G.say(p.name+" wägt seine Optionen sorgfältig ab.");setTimeout(()=>{if(!state()||state().players[state().turn].id!==p.id)return;if(!s.encounter){const d=rnd(doors);s.encounter={...d,pending:true};s.phase="opening";banner(p.name+" öffnet langsam die Schleuse…");G.say(p.name+" öffnet vorsichtig die Tür.");G.save();$("encounter").classList.add("door-opening");setTimeout(()=>{if(!state()||state().players[state().turn].id!==p.id)return;s.encounter.pending=false;s.phase="combat";banner(p.name+" entdeckt "+d.name+"! Berechnet die Gewinnchance…");G.say(d.name+": "+d.ability);G.save();setTimeout(()=>botResolve(p),1900)},1500)}else setTimeout(()=>botResolve(p),2200)},2600)};
+function autoBotLoadout(p){let changed=false;for(let i=p.hand.length-1;i>=0;i--){const c=p.hand[i];if(c.kind==="gear"&&c.bonus>(p.gear.reduce((n,g)=>n+(g.bonus||0),0)/Math.max(1,p.gear.length))){const slot=c.slot||"gear";const old=p.gear.findIndex(g=>(g.slot||"gear")===slot);if(old>=0){if((p.gear[old].bonus||0)>=c.bonus)continue;p.gear.splice(old,1)}p.gear.push(c);p.hand.splice(i,1);G.say(p.name+" rüstet "+c.name+" aus.");changed=true}else if(c.kind==="race"){const current=races.find(x=>x[0]===p.race);if(!current||c.bonus>current[1]){p.race=c.race;p.hand.splice(i,1);G.say(p.name+" mutiert zu "+c.race+".");changed=true}}else if(c.kind==="class"){const current=classes.find(x=>x[0]===p.cls);if(!current||c.bonus>current[1]){p.cls=c.className;p.hand.splice(i,1);G.say(p.name+" wechselt die Klasse zu "+c.className+".");changed=true}}}return changed}
+function botResolve(p){const s=state(),e=s.encounter;if(!s||!e||s.players[s.turn].id!==p.id)return;if(window.power(p)>e.power){banner(p.name+" entscheidet sich für ANGRIFF!");setTimeout(()=>{if(!state()||state().players[state().turn].id!==p.id)return;p.level+=e.level;p.hand.push(...Array.from({length:e.treasure},()=>({...rnd(G.getLoot())})));autoBotLoadout(p);G.say(p.name+" besiegt "+e.name+".");if(p.level>=10)s.winner=p.name;s.encounter=null;clearBanner();s.turn=(s.turn+1)%s.players.length;G.save();if(!s.winner&&s.players[s.turn].bot)window.botTurn()},1400)}else{banner(p.name+" sucht einen Fluchtweg…");setTimeout(()=>{if(!state()||state().players[state().turn].id!==p.id)return;if(Math.random()<(p.race==="Nebelform" ? 0.85 : 0.55))G.say(p.name+" flieht erfolgreich.");else{p.level=Math.max(1,p.level-1);G.say(p.name+" wird vermöbelt und verliert ein Level.")}s.encounter=null;clearBanner();s.turn=(s.turn+1)%s.players.length;G.save();if(!s.winner&&s.players[s.turn].bot)window.botTurn()},1400)}}
+const oldEnd=window.endTurn;window.endTurn=function(){const s=state();if(!s.winner){s.turn=(s.turn+1)%s.players.length;if(s.players[s.turn].bot)setTimeout(()=>window.botTurn(),500)}};
+})();
+</script><script>(()=>{
+const $=id=>document.getElementById(id),G=window.GB;if(!G||!window.THREE)return;
+const T=THREE;
+const base=[
+{name:"Vanguard",icon:"🛡️",bonus:2,penalty:"Fluchtchance −15 %",desc:"Frontkämpfer: +2 Grundstärke. Dafür schwerfällig und schlechter beim Weglaufen.",color:0xb84e63,shape:"heavy"},
+{name:"Scout",icon:"🛰️",bonus:1,penalty:"−1 Stärke im direkten Kampf",desc:"Späher: +1 Grundstärke und bessere Flucht. Im offenen Schlagabtausch etwas schwächer.",color:0x55c9b9,shape:"light"},
+{name:"Techniker",icon:"🔧",bonus:0,penalty:"−1 Stärke ohne Ausrüstung",desc:"Mechaniker: jedes angelegte Ausrüstungsteil zählt +1 zusätzlich. Ohne Gear −1 Stärke.",color:0xd19a48,shape:"tech"},
+{name:"Psion",icon:"🧠",bonus:1,penalty:"−1 Stärke gegen Monster ohne Spezialfähigkeit",desc:"Mentale Kriegsführung: +1 Grundstärke, aber gegen simple Gegner −1.",color:0x9b70df,shape:"psi"},
+{name:"Sanitäter",icon:"✚",bonus:0,penalty:"−1 Stärke",desc:"Feldarzt: einmal pro Niederlage keinen Levelverlust. Dafür −1 Stärke.",color:0x68b6e8,shape:"medic"},
+{name:"Plünderer",icon:"💰",bonus:1,penalty:"−1 Verteidigung bei Flüchen",desc:"Loot-Profi: +1 Stärke und nach einem Sieg eine zusätzliche Schatzkarte.",color:0xd6b85d,shape:"rogue"}
+];
+let selected="Vanguard",scene,camera,renderer,crew=[],doors=[],clock=0,walk=0,lastTurn=-1,roomName="HANGAR · SEKTOR 01";
+window.GB_BASE_CLASSES=base;
+function setupClasses(){
+const host=$("baseClassChoices");if(!host)return;
+host.innerHTML=base.map(b=>'<button type="button" class="base-class '+(b.name===selected?"selected":"")+'" data-base="'+b.name+'"><b>'+b.icon+" "+b.name+" · "+(b.bonus>=0?"+":"")+b.bonus+" Stärke</b><small>"+b.desc+"</small><small><b>Nachteil:</b> "+b.penalty+"</small></button>').join("");
+host.querySelectorAll("button").forEach(b=>b.onclick=()=>{selected=b.dataset.base;window.GB_BASE_CLASS=selected;setupClasses()});
+window.GB_BASE_CLASS=selected;
+}
+function mat(color,metal=.35,rough=.45,emissive=0){return new T.MeshStandardMaterial({color,metalness:metal,roughness:rough,emissive,emissiveIntensity:emissive?0.35:0})}
+function box(parent,x,y,z,sx,sy,sz,m){const o=new T.Mesh(new T.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function sphere(parent,x,y,z,r,m,sx=1,sy=1,sz=1){const o=new T.Mesh(new T.SphereGeometry(r,16,12),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;parent.add(o);return o}
+function cylinder(parent,x,y,z,rt,rb,h,m){const o=new T.Mesh(new T.CylinderGeometry(rt,rb,h,12),m);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
+function makeCharacter(p,index){
+const g=new T.Group(),bc=base.find(x=>x.name===p.baseClass)||base.find(x=>x.name===selected)||base[0];
+const cl=p.cls||"Space Marine",isBot=!!p.bot;
+const colors={"Space Marine":0x526c9c,Hacker:0x3c9b9b,Kopfgeldjäger:0x9a6546,"Weltraum-Pirat":0x9a4f6e,Psioniker:0x785da9,Schrottsammler:0x8a8953,Diplomat:0x8b9baf,"Bio-Techniker":0x538c68};
+const main=mat(colors[cl]||bc.color,.55,.35),trim=mat(bc.color,.65,.25,bc.color),dark=mat(0x121b2c,.7,.3),skin=mat(isBot?0x8da4bd:0xc9a48a,.1,.7),visor=mat(0x6cecff,.35,.15,0x1b8aa9);
+const heavy=bc.shape==="heavy"||cl==="Space Marine",psi=bc.shape==="psi"||cl==="Psioniker",tech=bc.shape==="tech"||cl==="Hacker"||cl==="Schrottsammler";
+box(g,0,.98,0,.72,1.05,.42,main);
+box(g,0,1.02,.225,.48,.7,.035,trim);
+sphere(g,0,1.85,0,.34,skin,1,.95,.9);
+const helmet=sphere(g,0,1.91,.02,.38,main,1.08,.88,.95);
+box(g,0,1.91,.335,.42,.12,.04,visor);
+if(heavy){box(g,-.48,1.34,0,.36,.48,.48,trim);box(g,.48,1.34,0,.36,.48,.48,trim);sphere(g,0,2.25,0,.12,trim,1,1.4,1)}
+if(tech){box(g,-.5,1.35,0,.23,.55,.3,dark);box(g,.5,1.35,0,.23,.55,.3,dark);sphere(g,.51,1.53,.18,.12,visor)}
+if(psi){const ring=new T.Mesh(new T.TorusGeometry(.48,.045,8,32),trim);ring.position.y=2.28;ring.rotation.x=Math.PI/2;g.add(ring)}
+for(const x of [-.2,.2]){cylinder(g,x,.34,0,.13,.16,.66,dark);box(g,x,.06,.09,.28,.12,.45,trim)}
+for(const x of [-.49,.49]){cylinder(g,x,1.0,0,.13,.17,.68,main);sphere(g,x,.66,0,.15,trim)}
+// Base-class silhouettes and class insignia
+if(bc.shape==="light"){const pack=box(g,0,1.18,-.34,.5,.75,.22,trim);pack.rotation.x=-.1}
+if(bc.shape==="medic"){box(g,0,1.45,.25,.18,.42,.04,mat(0xf4f5f8));box(g,0,1.45,.28,.38,.13,.04,mat(0xc94e64))}
+if(cl==="Weltraum-Pirat"){const hat=box(g,0,2.28,0,.68,.12,.42,dark);hat.rotation.z=-.08}
+if(cl==="Kopfgeldjäger"){const scope=box(g,.35,1.98,.25,.2,.08,.08,trim);scope.rotation.z=-.3}
+if(cl==="Bio-Techniker"){sphere(g,.38,1.18,-.2,.2,mat(0x63d58c,.1,.2,0x237a43))}
+if(cl==="Diplomat"){const cape=box(g,0,1.35,-.28,.65,.82,.08,mat(0x394b70));cape.rotation.x=-.12}
+const gear=p.gear||[];
+gear.forEach((item,i)=>{const slot=item.slot||"gear";if(slot==="weapon"){const w=box(g,.64,1.0,.06,.13,.82,.14,mat(0xaabbd0,.85,.2));w.rotation.z=-.12;box(g,.64,1.37,.06,.22,.15,.18,trim)}else if(slot==="armor"){box(g,0,1.05,.25,.82,.72,.15,trim)}else if(slot==="boots"){for(const x of [-.2,.2])box(g,x,.09,.18,.3,.16,.48,trim)}else if(slot==="helmet"){sphere(g,0,1.98,.02,.43,trim,1.05,.85,1);box(g,0,1.98,.42,.45,.12,.04,visor)}else{sphere(g,-.57,1.72,0,.15,mat(0x67d9f4,.4,.2,0x287aaf))}});
+g.userData={id:p.id,name:p.name,gear:gear.map(x=>x.name),className:cl};return g;
+}
+function makeDoor(x,index){
+const g=new T.Group();g.position.set(x,0,-5.7);const frame=mat(0x647fa5,.8,.25),leaf=mat([0x3b7c8f,0x74528c,0x916b42][index],.65,.3,[0x1d5267,0x4b2b70,0x654020][index]);
+box(g,0,1.45,0,1.55,2.95,.28,frame);box(g,0,1.45,.17,1.22,2.63,.12,leaf);
+for(let y=.45;y<2.6;y+=.42)box(g,0,y,.25,1.0,.035,.025,mat(index===0?0x6deaff:index===1?0xff67ba:0xffd166,.3,.2,0x5c9db8));
+sphere(g,.43,1.35,.27,.09,mat(0xffd166,.6,.2,0x997733));g.userData={door:index};return g;
+}
+function build(){
+const host=$("crewWorld");if(!host||renderer||host.clientWidth<1||host.clientHeight<1)return;
+scene=new T.Scene();scene.background=new T.Color(0x07101f);scene.fog=new T.Fog(0x07101f,12,30);
+camera=new T.PerspectiveCamera(54,host.clientWidth/host.clientHeight,.1,100);camera.position.set(0,4.2,9.5);camera.lookAt(0,1.2,-2.2);
+renderer=new T.WebGLRenderer({canvas:$("crewCanvas"),antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.8));renderer.setSize(host.clientWidth,host.clientHeight);renderer.shadowMap.enabled=false;
+scene.add(new T.HemisphereLight(0xb9d8ff,0x101525,1.65));
+const key=new T.DirectionalLight(0xffe6c6,2.1);key.position.set(3,8,5);key.castShadow=true;scene.add(key);
+const fill=new T.PointLight(0x43d9ff,4,18);fill.position.set(-4,3,-4);scene.add(fill);
+const floor=box(scene,0,-.28,-2,18,.5,22,mat(0x172842,.8,.34));floor.receiveShadow=true;
+for(const x of [-8.7,8.7]){box(scene,x,2.5,-2,.35,5,22,mat(0x253c5c,.7,.35));for(let z=-11;z<9;z+=2)box(scene,x*.98,2.7,z,.12,.12,.12,mat(0x5deaff,.2,.2,0x1e8199))}
+// Open ceiling for unobstructed third-person camera
+for(let z=-10;z<8;z+=2)box(scene,0,.005,z,.045,.02,16,mat(0x3b668a,.2,.3,0x174c68));
+doors=[makeDoor(-4.6,0),makeDoor(0,1),makeDoor(4.6,2)];doors.forEach(d=>scene.add(d));
+const beacon=new T.PointLight(0x9c5eff,3,8);beacon.position.set(0,3,-5);scene.add(beacon);
+}
+function getPlayers(){return G.getState()?.players||[]}
+function syncCrew(){
+const s=G.getState();if(!s)return;
+const players=s.players||[],active=s.players[s.turn%s.players.length];
+if(active&&active.id!==lastTurn){walk=1;lastTurn=active.id}
+crew.forEach(c=>scene.remove(c));crew=[];if(scene.userData.enemy){scene.remove(scene.userData.enemy);scene.userData.enemy=null}const e=s.encounter;if(e&&!e.pending){const m=new T.Group(),skin=mat(0x9b486c,.3,.5),eye=mat(0xff365c,.2,.2,0xff365c);sphere(m,0,1.3,0,.85,skin,1,1.2,.8);sphere(m,0,2.4,0,.6,skin);for(const x of [-.25,.25])sphere(m,x,2.45,.51,.12,eye);for(const x of [-1,1]){cylinder(m,x,1.25,0,.23,.3,1.5,skin);cylinder(m,x*.45,.45,0,.25,.3,.9,skin)}m.position.set(0,0,-3.5);scene.add(m);scene.userData.enemy=m;}
+players.forEach((p,i)=>{const model=makeCharacter(p,i);const isActive=p.id===active?.id;model.position.set(isActive?0:(i-(players.length-1)/2)*1.45,0,isActive?2.4:4.2+Math.floor(i/4)*1.2);model.userData.baseZ=isActive?2.4:4.2+Math.floor(i/4)*1.2;model.userData.active=isActive;model.scale.setScalar(isActive?1.12:.9);model.rotation.y=isActive?Math.PI:Math.PI;scene.add(model);crew.push(model)});
+const h=$("worldLead");if(h)h.textContent="VORNE: "+(active?.name||"—")+" · "+(active?.cls||"");const r=$("worldRoom");if(r)r.textContent=roomName;
+renderRoomChoices();
+}
+function renderRoomChoices(){
+const host=$("roomChoices"),s=G.getState();if(!host||!s)return;
+if(s.encounter||s.winner||s.players[s.turn]?.id!==G.getMe()){host.innerHTML='<div class="muted">Die Crew folgt dem aktuellen Gruppenmitglied.</div>';return}
+const options=[["Hangar der Fehlentscheidungen","Ein offener Raum mit verdächtig viel Platz."],["Bio-Labor 09","Organische Lebensformen und schlechte Gerüche."],["Maschinenkathedrale","Alte Technik. Noch ältere Flüche."]];
+host.innerHTML=options.map((o,i)=>'<button class="room-choice" data-room="'+i+'"><b>🚪 '+o[0]+'</b><small>'+o[1]+'</small></button>').join("");
+host.querySelectorAll("button").forEach(b=>b.onclick=()=>chooseRoom(+b.dataset.room));
+}
+function chooseRoom(i){
+const s=G.getState();if(!s||s.encounter||s.players[s.turn]?.id!==G.getMe())return;
+const pool=G.getDoors();const themed=pool.filter(x=>i===0?(/Mech|Toaster|Würfel|Staubsauger|Parkautomat|Büroklammer|Router/i.test(x.name)):i===1?(/Kakerlake|Pilz|Krake|Kaninchen|Krabbe|Kater|Lama|Wal/i.test(x.name)):true);
+const list=themed.length?themed:pool;const d=list[Math.floor(Math.random()*list.length)];
+roomName=["HANGAR · SEKTOR 01","BIO-LABOR · SEKTOR 09","MASCHINENKATHEDRALE · SEKTOR 13"][i];
+walk=0;doors.forEach((door,j)=>door.rotation.y=j===i?-1.35:0);scene.fog.color.set(i===0?0x101d32:i===1?0x18332c:0x261d39);s.encounter={...d,pending:true};s.phase="opening";G.say(G.getState().players[s.turn].name+" führt die Crew durch "+roomName+". Die Gruppe rückt gemeinsam vor…");G.save();
+setTimeout(()=>{if(!G.getState()?.encounter)return;G.getState().encounter.pending=false;G.getState().phase="combat";G.say("Im Raum wartet "+d.name+"! "+(d.ability||d.flavor));G.save()},1350);
+}
+window.GB_CHOOSE_ROOM=chooseRoom;
+function animate(){
+requestAnimationFrame(animate);if(!renderer)return;clock+=.016;
+if(walk<1){walk=Math.min(1,walk+.012);crew.forEach((c,i)=>{const target=c.userData.baseZ-(walk*(c.userData.active?2.8:1.25));c.position.z+=(target-c.position.z)*.07;c.position.y=Math.abs(Math.sin(clock*5+i))*.04})}
+crew.forEach((c,i)=>{c.rotation.y=Math.PI+Math.sin(clock*.7+i)*.025;c.position.y+=Math.sin(clock*2+i)*.0015});
+doors.forEach((d,i)=>{d.rotation.y=Math.sin(clock*.6+i)*.025});
+if(scene.userData.enemy){scene.userData.enemy.rotation.y=Math.sin(clock)*.15;scene.userData.enemy.position.y=Math.sin(clock*2)*.05}renderer.render(scene,camera);
+}
+function resize(){const h=$("crewWorld");if(!renderer||!h)return;camera.aspect=h.clientWidth/h.clientHeight;camera.updateProjectionMatrix();renderer.setSize(h.clientWidth,h.clientHeight)}
+const oldRender=window.render;window.render=function(){oldRender();try{if(!renderer)build();if(renderer){resize();syncCrew();renderer.render(scene,camera)}}catch(e){console.error("3D world:",e);$("worldRoom").textContent="3D-Fehler: "+e.message}};
+const oldPower=window.power;window.power=p=>{
+let value=oldPower(p),bc=base.find(x=>x.name===p.baseClass);
+if(bc)value+=bc.bonus;
+if(p.baseClass==="Techniker")value+=p.gear.length? p.gear.length:-1;
+if(p.baseClass==="Psion"&&G.getState()?.encounter&&!G.getState().encounter.ability)value-=1;
+if(p.baseClass==="Sanitäter")value-=1;
+return value;
+};
+const oldFight=window.fight;window.fight=function(){const p=G.getState()?.players.find(x=>x.id===G.getMe());oldFight();if(p&&p.baseClass==="Plünderer"&&p.level>1&&!G.getState()?.winner){p.hand.push({...G.getLoot()[Math.floor(Math.random()*G.getLoot().length)]});G.save()}};
+const oldFlee=window.flee;window.flee=function(){const p=G.getState()?.players.find(x=>x.id===G.getMe());if(p?.baseClass==="Scout"&&Math.random()<.25){const s=G.getState();G.say(p.name+" nutzt Scout-Training und entkommt automatisch.");s.encounter=null;s.turn=(s.turn+1)%s.players.length;G.save();return}if(p?.baseClass==="Vanguard"&&Math.random()<.15){const s=G.getState();G.say("Vanguard-Training: Die schwere Rüstung hält den Rückschlag ab.");s.encounter=null;s.turn=(s.turn+1)%s.players.length;G.save();return}oldFlee()};
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>{setupClasses();build();animate();window.addEventListener("resize",resize)});else{setupClasses();build();animate();window.addEventListener("resize",resize)}
+})();
+</script>
 <script>
 (()=>{const G=window.GB;if(!G)return;const slot=c=>c.slot||( /Helm/i.test(c.name)?"helmet":/Stiefel|Socken/i.test(c.name)?"boots":/Kanone|Laserpointer/i.test(c.name)?"weapon":"gear");G.getLoot().forEach(c=>{if(c.kind==="gear"){c.slot=/Helm/i.test(c.name)?"helmet":slot(c);c.bonus=Math.min(4,c.bonus||1)}});
 let drag=-1;const old=window.render;window.render=function(){old();const s=G.getState();if(!s)return;document.querySelectorAll("#hand .card").forEach((el,i)=>{el.draggable=true;el.tabIndex=0;el.onclick=ev=>{if(!ev.target.closest("button"))window.useCard(i)};el.onkeydown=ev=>{if(ev.key==="Enter")window.useCard(i)};el.ondragstart=ev=>{drag=i;ev.dataTransfer.setData("text/plain",String(i));document.getElementById("game").classList.add("dragging")};el.ondragend=()=>{drag=-1;document.getElementById("game").classList.remove("dragging")}});};
 const game=document.getElementById("game");game.addEventListener("dragover",ev=>{if(drag>=0&&!ev.target.closest("#hand"))ev.preventDefault()});game.addEventListener("drop",ev=>{if(drag<0||ev.target.closest("#hand"))return;ev.preventDefault();const i=drag;drag=-1;game.classList.remove("dragging");window.useCard(i)});
 const use=window.useCard;window.useCard=function(i){const s=G.getState(),p=s?.players.find(p=>p.id===G.getMe()),c=p?.hand[i];if(!c||s.winner)return;if(c.kind==="boost"){if(!s.encounter||s.encounter.pending)return;if(s.players[s.turn].id!==p.id){s.encounter.power+=c.effect||3;p.hand.splice(i,1);G.say(p.name+" sabotiert den aktiven Spieler!");G.save();return}}else if(s.players[s.turn].id!==p.id||s.encounter?.pending)return;use(i)};
 })();
-</script><style>#game.dragging #crewWorld{outline:3px solid #70e8ff;outline-offset:-3px}#game #hand .card{cursor:grab}#game #hand .card:active{cursor:grabbing}#game #hand .card small{overflow-wrap:anywhere}#game #hand .card:hover{filter:brightness(1.3)}#game #hand{overscroll-behavior:contain}</style></body></html>
+</script><style>#game.dragging #crewWorld{outline:3px solid #70e8ff;outline-offset:-3px}#game #hand .card{cursor:grab}#game #hand .card:active{cursor:grabbing}#game #hand .card small{overflow-wrap:anywhere}#game #hand .card:hover{filter:brightness(1.3)}#game #hand{overscroll-behavior:contain}</style><style>#game:not(.hidden){position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;margin:0!important;padding:0!important;transform:none!important}#game #crewWorld{transform:none!important}#game #seats{left:12px!important;right:auto!important;transform:none!important}#game #encounter{right:12px!important;left:auto!important;transform:none!important}#game #hand{transform:none!important}#buildVersion{position:absolute;bottom:4px;right:8px;z-index:20;font-size:10px;color:#91a9bd;pointer-events:none}</style><script>
+(()=>{const G=window.GB,game=document.getElementById("game"),host=document.getElementById("crewWorld");const label=document.createElement("span");label.id="buildVersion";label.textContent="BUILD 06";game.append(label);
+const fallback=document.createElement("canvas");fallback.style.cssText="position:absolute;inset:0;width:100%;height:100%;display:none";host.prepend(fallback);const ctx=fallback.getContext("2d");
+function draw(){const s=G.getState();if(!s||game.classList.contains("hidden"))return;const gl=document.getElementById("crewCanvas");if(window.THREE&&gl.width>300&&document.getElementById("roomChoices").children.length&&!document.getElementById("worldRoom").textContent.startsWith("3D-Fehler")){fallback.style.display="none";return}fallback.style.display="block";const W=host.clientWidth,H=host.clientHeight;fallback.width=W;fallback.height=H;ctx.fillStyle="#101e30";ctx.fillRect(0,0,W,H);ctx.save();ctx.translate(W/2,H*.39);const scale=Math.min(W/1000,H/650);ctx.scale(scale,scale);ctx.fillStyle="#233b50";ctx.beginPath();ctx.moveTo(-500,300);ctx.lineTo(-280,-130);ctx.lineTo(280,-130);ctx.lineTo(500,300);ctx.fill();for(let i=-1;i<=1;i++){ctx.fillStyle="#496579";ctx.fillRect(i*180-65,-190,130,190);ctx.fillStyle=s.encounter&&i===0?"#101923":"#23485c";ctx.fillRect(i*180-55,-180,110,180);ctx.strokeStyle=["#62dcec","#be80ff","#f6c96a"][i+1];ctx.lineWidth=4;ctx.strokeRect(i*180-55,-180,110,180)}s.players.forEach((p,i)=>{const active=i===s.turn,x=active?0:(i-(s.players.length-1)/2)*125,y=active?75:165;ctx.fillStyle=["#779bbd","#bd785f","#75b6a2","#a58acb"][i%4];ctx.fillRect(x-25,y-65,50,65);ctx.beginPath();ctx.arc(x,y-82,21,0,Math.PI*2);ctx.fill();ctx.fillRect(x-22,y,17,38);ctx.fillRect(x+5,y,17,38);ctx.fillStyle="#8dddf4";ctx.fillRect(x-15,y-85,30,7);(p.gear||[]).forEach((g,j)=>{ctx.fillStyle="#e0b76b";ctx.fillRect(x+28+j*5,y-50,8,35)});ctx.fillStyle="#fff";ctx.font="14px sans-serif";ctx.textAlign="center";ctx.fillText(p.name,x,y+58)});if(s.encounter&&!s.encounter.pending){ctx.fillStyle="#a44765";ctx.beginPath();ctx.arc(0,-45,45,0,Math.PI*2);ctx.fill();ctx.fillStyle="#ffb5a0";ctx.fillRect(-20,-55,12,8);ctx.fillRect(8,-55,12,8)}ctx.restore();label.textContent="BUILD 06 · 2D-Ersatzansicht"}
+setInterval(draw,400);})();
+</script></body></html>
