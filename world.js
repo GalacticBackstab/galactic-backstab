@@ -55,7 +55,7 @@ for(let y=.45;y<2.6;y+=.42)box(g,0,y,.25,1.0,.035,.025,mat(index===0?0x6deaff:in
 sphere(g,.43,1.35,.27,.09,mat(0xffd166,.6,.2,0x997733));g.userData={door:index};return g;
 }
 function build(){
-const host=$("crewWorld");if(!host||renderer)return;
+const host=$("crewWorld");if(!host||renderer||host.clientWidth<1||host.clientHeight<1)return;
 scene=new T.Scene();scene.background=new T.Color(0x07101f);scene.fog=new T.Fog(0x07101f,12,30);
 camera=new T.PerspectiveCamera(54,host.clientWidth/host.clientHeight,.1,100);camera.position.set(0,5.1,10.8);camera.lookAt(0,1.2,-2.2);
 renderer=new T.WebGLRenderer({canvas:$("crewCanvas"),antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.8));renderer.setSize(host.clientWidth,host.clientHeight);renderer.shadowMap.enabled=true;
@@ -74,7 +74,7 @@ function syncCrew(){
 const s=G.getState();if(!s)return;
 const players=s.players||[],active=s.players[s.turn%s.players.length];
 if(active&&active.id!==lastTurn){walk=1;lastTurn=active.id}
-crew.forEach(c=>scene.remove(c));crew=[];
+crew.forEach(c=>scene.remove(c));crew=[];if(scene.userData.enemy){scene.remove(scene.userData.enemy);scene.userData.enemy=null}const e=s.encounter;if(e&&!e.pending){const m=new T.Group(),skin=mat(0x9b486c,.3,.5),eye=mat(0xff365c,.2,.2,0xff365c);sphere(m,0,1.3,0,.85,skin,1,1.2,.8);sphere(m,0,2.4,0,.6,skin);for(const x of [-.25,.25])sphere(m,x,2.45,.51,.12,eye);for(const x of [-1,1]){cylinder(m,x,1.25,0,.23,.3,1.5,skin);cylinder(m,x*.45,.45,0,.25,.3,.9,skin)}m.position.set(0,0,-3.5);scene.add(m);scene.userData.enemy=m;}
 players.forEach((p,i)=>{const model=makeCharacter(p,i);const isActive=p.id===active?.id;model.position.set(isActive?0:(i-(players.length-1)/2)*1.45,0,isActive?2.4:4.2+Math.floor(i/4)*1.2);model.userData.baseZ=isActive?2.4:4.2+Math.floor(i/4)*1.2;model.userData.active=isActive;model.scale.setScalar(isActive?1.12:.9);model.rotation.y=isActive?Math.PI:Math.PI;scene.add(model);crew.push(model)});
 const h=$("worldLead");if(h)h.textContent="VORNE: "+(active?.name||"—")+" · "+(active?.cls||"");const r=$("worldRoom");if(r)r.textContent=roomName;
 renderRoomChoices();
@@ -100,10 +100,10 @@ requestAnimationFrame(animate);if(!renderer)return;clock+=.016;
 if(walk<1){walk=Math.min(1,walk+.012);crew.forEach((c,i)=>{const target=c.userData.baseZ-(walk*(c.userData.active?2.8:1.25));c.position.z+=(target-c.position.z)*.07;c.position.y=Math.abs(Math.sin(clock*5+i))*.04})}
 crew.forEach((c,i)=>{c.rotation.y=Math.PI+Math.sin(clock*.7+i)*.025;c.position.y+=Math.sin(clock*2+i)*.0015});
 doors.forEach((d,i)=>{d.rotation.y=Math.sin(clock*.6+i)*.025});
-renderer.render(scene,camera);
+if(scene.userData.enemy){scene.userData.enemy.rotation.y=Math.sin(clock)*.15;scene.userData.enemy.position.y=Math.sin(clock*2)*.05}renderer.render(scene,camera);
 }
 function resize(){const h=$("crewWorld");if(!renderer||!h)return;camera.aspect=h.clientWidth/h.clientHeight;camera.updateProjectionMatrix();renderer.setSize(h.clientWidth,h.clientHeight)}
-const oldRender=window.render;window.render=function(){oldRender();if(!renderer)build();syncCrew()};
+const oldRender=window.render;window.render=function(){oldRender();if(!renderer)build();if(renderer){resize();syncCrew()}};
 const oldPower=window.power;window.power=p=>{
 let value=oldPower(p),bc=base.find(x=>x.name===p.baseClass);
 if(bc)value+=bc.bonus;
