@@ -45,7 +45,7 @@ if(cl==="Kopfgeldjäger"){const scope=box(g,.35,1.98,.25,.2,.08,.08,trim);scope.
 if(cl==="Bio-Techniker"){sphere(g,.38,1.18,-.2,.2,mat(0x63d58c,.1,.2,0x237a43))}
 if(cl==="Diplomat"){const cape=box(g,0,1.35,-.28,.65,.82,.08,mat(0x394b70));cape.rotation.x=-.12}
 const gear=p.gear||[];
-gear.forEach((item,i)=>{const slot=item.slot||"gear";if(slot==="weapon"){const w=box(g,.64,1.0,.06,.13,.82,.14,mat(0xaabbd0,.85,.2));w.rotation.z=-.12;box(g,.64,1.37,.06,.22,.15,.18,trim)}else if(slot==="armor"){box(g,0,1.05,.25,.82,.72,.15,trim)}else if(slot==="boots"){for(const x of [-.2,.2])box(g,x,.09,.18,.3,.16,.48,trim)}else{sphere(g,-.57,1.72,0,.15,mat(0x67d9f4,.4,.2,0x287aaf))}});
+gear.forEach((item,i)=>{const slot=item.slot||"gear";if(slot==="weapon"){const w=box(g,.64,1.0,.06,.13,.82,.14,mat(0xaabbd0,.85,.2));w.rotation.z=-.12;box(g,.64,1.37,.06,.22,.15,.18,trim)}else if(slot==="armor"){box(g,0,1.05,.25,.82,.72,.15,trim)}else if(slot==="boots"){for(const x of [-.2,.2])box(g,x,.09,.18,.3,.16,.48,trim)}else if(slot==="helmet"){sphere(g,0,1.98,.02,.43,trim,1.05,.85,1);box(g,0,1.98,.42,.45,.12,.04,visor)}else{sphere(g,-.57,1.72,0,.15,mat(0x67d9f4,.4,.2,0x287aaf))}});
 g.userData={id:p.id,name:p.name,gear:gear.map(x=>x.name),className:cl};return g;
 }
 function makeDoor(x,index){
